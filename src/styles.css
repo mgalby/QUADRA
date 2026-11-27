@@ -516,3 +516,14 @@ label.bu-switch input { width: 40px; height: 24px; padding: 0; accent-color: var
 .bu-mlabel { text-transform: capitalize; min-width: 170px; text-align: center; }
 .bu-profile .bu-month { min-height: 100px; }
 .bu-profile .bu-col { background: #3a4a63; }
+
+/* ---------- v1.1.2 Accessi ---------- */
+.ac-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; margin-top: -8px; }
+.ac-links .ghost { font-size: 14px; }
+.ac-code { font-size: 22px; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
+.ac-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.ac-rules li { display: flex; align-items: center; gap: 6px; }
+.ac-rules li.ok { color: var(--positive); }
+label.ac-show { flex-direction: row; align-items: center; gap: 8px; font: inherit; font-size: 14px; color: var(--muted); }
+label.ac-show input { height: 18px; width: 18px; padding: 0; accent-color: var(--accent); }
+.ac-out { align-self: center; }

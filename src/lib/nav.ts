@@ -18,7 +18,8 @@ export type Screen =
   | { name: 'budgetLine'; id: string }
   | { name: 'budgetMacro'; year: number; macroId: string }
   | { name: 'refBalances'; year: number }
-  | { name: 'settings' };
+  | { name: 'settings' }
+  | { name: 'password' };
 
 export interface Nav {
   screen: Screen;

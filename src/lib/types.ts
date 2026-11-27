@@ -10,6 +10,8 @@ export interface Profile {
   locale: Locale;
   theme: 'dark' | 'light';
   base_currency: string;
+  /** patch v2.2: deve scegliere la password prima di usare l'app (lo azzera il server) */
+  must_set_password?: boolean;
   updated_at: string;
 }
 

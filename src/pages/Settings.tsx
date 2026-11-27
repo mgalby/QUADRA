@@ -33,6 +33,9 @@ export function Settings({ db, master, nav, currency, userId, email, pending, on
   const profile = useLiveQuery(() => db.profile.get(userId), [db, userId]);
   const lastSync = useLiveQuery(() => db.meta.get('last_sync'), [db]);
   const errors = useLiveQuery(() => db.outbox.filter((o) => !!o.error).toArray(), [db]);
+  // tutto ciò che aspetta l'invio (movimenti, anagrafiche, budget): serve all'avviso di uscita
+  const queued = useLiveQuery(() => db.outbox.count(), [db]) ?? 0;
+  const [confirmOut, setConfirmOut] = useState(false);
 
   const trips = useLiveQuery(() => loadTrips(db), [db]) ?? [];
   const tripOn = useLiveQuery(() => activeTripId(db), [db]) ?? null;
@@ -117,6 +120,9 @@ export function Settings({ db, master, nav, currency, userId, email, pending, on
           <span>{email}</span>
           {profile && <span>{t('set.currency')}: {profile.base_currency}</span>}
         </div>
+        <button type="button" className="ghost" onClick={() => nav.go({ name: 'password' })}>
+          <i className="ph ph-key" aria-hidden="true" /> {t('pw.change.title')}
+        </button>
       </section>
 
       <section className="card">
@@ -234,8 +240,15 @@ export function Settings({ db, master, nav, currency, userId, email, pending, on
         <p className="muted tiny">{t('set.counts', { macros: master.macros.length, categories: master.categories.length, merchants: (merchants ?? []).filter((m) => !m.deleted_at && !m.merged_into_id).length })}</p>
       </section>
 
-      <button type="button" className="secondary" onClick={() => void signOut()}>
-        <i className="ph ph-sign-out" aria-hidden="true" /> {t('set.logout')}
+      {confirmOut && queued > 0 && (
+        <p className="opt-notice" role="alert">{t(queued === 1 ? 'set.logout.queued.one' : 'set.logout.queued', { n: queued })}</p>
+      )}
+      <button type="button" className="secondary" onClick={() => {
+        // con dati non ancora inviati serve un secondo tocco
+        if (queued > 0 && !confirmOut) { setConfirmOut(true); return; }
+        void signOut();
+      }}>
+        <i className="ph ph-sign-out" aria-hidden="true" /> {t(confirmOut && queued > 0 ? 'set.logout.anyway' : 'set.logout')}
       </button>
       <p className="muted small center">Quadra v{__APP_VERSION__}</p>
     </main>

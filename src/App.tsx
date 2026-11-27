@@ -33,6 +33,9 @@ import { BudgetLineForm } from './pages/BudgetLineForm';
 import { BudgetMacro } from './pages/BudgetMacro';
 import { ReferenceBalances } from './pages/ReferenceBalances';
 import { activeTripId, currentTrip, loadTrips } from './lib/trips';
+import { markPasswordSet, mustSetPassword } from './lib/access';
+import { pendingReason, type SetReason } from './lib/password';
+import { PasswordForm } from './pages/PasswordForm';
 
 export function App() {
   const { session } = useAuth();
@@ -50,7 +53,25 @@ export function App() {
   }
   if (session === undefined) return <main className="login" aria-busy="true" />;
   if (session === null) return <Login />;
-  return <Shell key={session.user.id} userId={session.user.id} email={session.user.email ?? ''} />;
+  return <Gate key={session.user.id} userId={session.user.id} email={session.user.email ?? ''} />;
+}
+
+/** Prima dell'app: se la password va ancora scelta (invito, recupero, password provvisoria)
+ *  c'è solo la schermata comune "Scegli la tua password", senza scorciatoie. */
+function Gate({ userId, email }: { userId: string; email: string }) {
+  const [need, setNeed] = useState<SetReason | false | null>(() => pendingReason());
+  const db = useMemo(() => openDb(userId), [userId]);
+
+  useEffect(() => {
+    if (need !== null) return;
+    let alive = true;
+    void mustSetPassword(db, userId).then((v) => alive && setNeed(v ? 'first' : false));
+    return () => { alive = false; };
+  }, [db, userId, need]);
+
+  if (need === null) return <main className="login" aria-busy="true" />;
+  if (need) return <PasswordForm mode={need} email={email} onDone={() => void markPasswordSet(db, userId).then(() => setNeed(false))} />;
+  return <Shell userId={userId} email={email} />;
 }
 
 /** L'app dopo il login: dati locali, sincronizzazione, schermate. */
@@ -204,6 +225,9 @@ function Shell({ userId, email }: { userId: string; email: string }) {
       {s.name === 'recurrence' && <RecurrenceForm key={s.id ?? 'new'} db={db} master={master} id={s.id} currency={currency} onBack={nav.back} onDone={onRecDone} />}
       {s.name === 'settings' && (
         <Settings db={db} master={master} nav={nav} currency={currency} userId={userId} email={email} pending={pending} onSync={sync} view={savedView?.value === 'category' ? 'category' : 'macro'} onViewPref={(v) => { void db.meta.put({ key: 'pref:home_view', value: v }); setHomeView(v); }} />
+      )}
+      {s.name === 'password' && (
+        <PasswordForm mode="change" email={email} onBack={nav.back} onDone={() => { nav.back(); setToast({ id: Date.now(), text: t('pw.changed') }); }} />
       )}
       {toast && <Toast toast={toast} onClose={closeToast} />}
     </>

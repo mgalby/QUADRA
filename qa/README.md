@@ -11,6 +11,7 @@ node qa/v080.mjs [cartella-schermate]
 node qa/v090.mjs [cartella-schermate]
 node qa/v091.mjs [cartella-schermate]
 node qa/v110.mjs [cartella-schermate]
+node qa/v112.mjs [cartella-schermate]
 ```
 
 `v090.mjs` prova le anagrafiche (categorie, macro, esercizi, "Crea" dall'importazione): il
@@ -27,6 +28,17 @@ straordinaria), costruzione del 2027 con le proposte, importo noto, tetto dedica
 profilo mensile, approvazione e riapertura a due tocchi, lettura, dettaglio della macro, backup
 con le tabelle del budget; dalla v1.1.1 anche curve trimestrale e manuale, vista Mese e strisce
 dei 12 mesi. 36 controlli.
+
+`v112.mjs` prova gli accessi (v1.1.2): il server finto simula anche l'autenticazione
+(login, `verify` dei codici, `recover`, `PUT /user` con il rifiuto della stessa password e
+l'azzeramento di `must_set_password` come il trigger della patch v2.2). Recupero con codice
+(risposta neutra, rinvio bloccato 60 s, codice sbagliato, rinvio rifiutato), schermata comune
+"Scegli la tua password" che resta anche ricaricando, cambio da Impostazioni, uscita con dati in
+coda (avviso a due tocchi, coda conservata), password provvisoria con cambio obbligatorio, invito
+con codice. 34 controlli.
+
+Nota: in `v090.mjs` il controllo "la categoria fissata in casella 1 è la prima" fallisce anche
+sulla v1.1.1 (verificato il 27 novembre 2026): non è una regressione degli accessi, da guardare.
 
 Nota: in `v080.mjs` il controllo "Coop compare solo per la quota Tech" fallisce dalla v0.8.1,
 perché le liste delle Statistiche seguono il mese in evidenza (agosto, in quel punto del test).
